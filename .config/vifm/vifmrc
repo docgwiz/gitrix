@@ -5,6 +5,7 @@
 " Blank lines are ignored.
 " The basic format for each item is shown with an example.
 
+
 " ------------------------------------------------------------------------------
 " Main settings
 " ------------------------------------------------------------------------------
@@ -24,6 +25,10 @@ elseif $EDITOR != ''
     echo 'Note: using `'.$EDITOR.'` as an editor'
     let &vicmd = $EDITOR
 endif
+
+" Show dotfiles by default
+" Use za to toggle on and off
+set dotfiles   
 
 " This makes vifm perform file operations on its own instead of relying on
 " standard utilities like `cp`.  While using `cp` and alike is a more universal
@@ -69,8 +74,8 @@ set norunexec
 " Format for displaying time in file list. For example:
 " TIME_STAMP_FORMAT=%m/%d-%H:%M
 " See man date or man strftime for details.
-set timefmt='%F %H:%M'
-
+set timefmt="%Y-%m-%d %H:%M"  
+ 
 " Show list of matches on tab completion in command-line mode
 set wildmenu
 
@@ -117,7 +122,8 @@ set grepprg="grep -n -H -I -r -s %i %a %s"
 
 " List of color schemes to try (picks the first one supported by the terminal)
 " colorscheme Default-256 Default
-colorscheme: papercolor-dark Default-256
+colorscheme: solarized-dark
+
 
 " ------------------------------------------------------------------------------
 " Bookmarks
@@ -127,6 +133,7 @@ colorscheme: papercolor-dark Default-256
 
 mark b ~/bin/
 mark h ~/
+
 
 " ------------------------------------------------------------------------------
 " Commands
@@ -156,6 +163,7 @@ command! make !!make %a
 command! mkcd :mkdir %a | cd %a
 command! vgrep vim "+grep %a"
 command! reload :write | restart full
+
 
 " ------------------------------------------------------------------------------
 " File types association
@@ -442,18 +450,20 @@ filextype */
 " For Windows:
 " filetype * explorer %"f &
 
+
 " ------------------------------------------------------------------------------
 " Panel configuration examples
 " ------------------------------------------------------------------------------
 
 " Customize view columns a bit (enable ellipsis for truncated file names)
-" set viewcolumns=-{name}..,6{}.
+set viewcolumns='*{name}..,7{size},3{#},16{mtime}'    
 
 " Show vertical border
 " set fillchars=vborder:│
 
 " Filter-out build and temporary files
 " filter! {*.lo,*.o,*.d,*.class,*.pyc,*.pyo,.*~}
+
 
 " ------------------------------------------------------------------------------
 " Sample keyboard mappings
@@ -554,6 +564,7 @@ nnoremap <a-o> :sync %c<cr>
 " Swap panes (uncomment if you don't need builtin behaviour of Ctrl-U)
 " nnoremap <c-u> <c-w>x
 
+
 " ------------------------------------------------------------------------------
 " Various customization examples
 " ------------------------------------------------------------------------------
@@ -578,6 +589,7 @@ nnoremap <a-o> :sync %c<cr>
 
 " Activate screen/tmux support
 " screen!
+
 
 " ------------------------------------------------------------------------------
 " Icon decorations example

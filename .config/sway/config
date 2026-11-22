@@ -4,6 +4,23 @@
 # Read `man 5 sway` for a complete reference.
 
 
+### ----------------------
+### USER-SPECIFIC INCLUDES
+### ----------------------
+# Recommended to place user-specific include files in a 
+# user-specific directory like ~/.config/sway/config.d/
+# Tip: use *.conf to include all files ending in .conf
+# e.g., include ~/.config/sway/config.d/*.conf
+
+include $HOME/.config/sway/config.d/variables.conf
+# include $HOME/.config/sway/config.d/theme.conf
+# include $HOME/.config/sway/config.d/outputs.conf
+# include $HOME/.config/sway/config.d/input.conf
+# include $HOME/.config/sway/config.d/autostart.conf
+# include $HOME/.config/sway/config.d/keybinds.conf
+# include $HOME/.config/sway/config.d/gestures.conf
+
+
 ### --------------------
 ### SYSTEM-WIDE INCLUDES
 ### --------------------
@@ -45,149 +62,6 @@ include /etc/sway/config.d/*
 # Specifies wWhich desktop/compositor is running (value=sway)	
 # Needed by xdg-desktop-portal, which uses it to pick the right backend 
 # (e.g. wlr vs gtk vs kde); without it, xdg-desktop-portal-wlr won't start
-
-
-### ----------------------
-### USER-SPECIFIC INCLUDES
-### ----------------------
-# Recommended to place user-specific include files in a 
-# user-specific directory like ~/.config/sway/config.d/
-# Tip: use *.conf to include all files ending in .conf
-# e.g., include ~/.config/sway/config.d/*.conf
-
-# No user-specfic includes at this time.
-
-
-### -------------------
-### CONFIGURE VARIABLES
-### -------------------
-
-### ---------------
-### Assign Mod keys
-
-# Assign Mod4 (logo/cmd key) to a string variable
-set $LogoKey Mod4
-
-# Assign Mod1 (alt/option key) to a string variable
-set $AltKey Mod1
-
-
-
-### --------------------------------------
-### Assign direction keys a la cult-of-vim
-set $left h
-set $down j
-set $up k
-set $right l
-
-
-### --------------------
-### Assign app shortcuts
-
-# Set application launchers
-set $menu wmenu-run
-set $alt-menu wofi --show drun
-
-# Set terminal emulator
-set $term foot
-
-# Set file manager
-set $filemngr "$term -e vifm"
-set $alt-filemngr thunar
-
-# Set browser
-set $browser brave-browser
-set $alt-browser firefox-esr
-
-# Set mail apps
-set $mailapp proton-mail
-set $alt-mailapp thunderbird
-
-# Set AI app
-set $aiapp chatgpt
-
-# Set office suite
-set $officesuite libreoffice
-
-# Set password manager
-set $pwdmngr 1password
-
-# Set note manager
-set $notemngr obsidian
-set $notemngrPATH "~/AppImages/Obsidian.AppImage"
-
-
-### ----------------------------
-### CONFIGURE COLORS
-### ----------------------------
-
-### ------------------
-### Set shades of blue
-# https://www.pinterest.com/pin/75-shades-of-blue-blue-hex-codes-color-names-included--75153887526405408/
-
-set $NightBlue #151b54
-set $CornflowerBlue #6495ed
-set $DenimBlue #79baec
-set $BlueGray #98afc7 
-set $CharcoalBlue #36454f
-#151b54 night blue
-#0000ff blue
-#1e90ff dodger blue
-#82caff day sky blue
-#0041c2 blueberry blue
-#4169e1 royal blue
-#6495ed cornflower blue
-#98afc7 blue gray
-#2b547e blue jay
-#4863a0 azure blue
-#728fce light purple blue
-#737ca1 slate blue gray
-#4682b4 steel blue
-#79baec denim blue
-#87afc7 columbia blue
-#95b9c7 baby blue
-#123456 deep sea blue
-#29465b dark blue gray
-#36454f charcoal blue
-#566d7e marble blue
-
-
-### -----------------------------
-### Set my custom colors
-
-# bubblegum pink
-set $xpink #ef476f
-
-# molten orange
-set $xorange #fc7a1e
-
-# stormy teal
-set $xgreen #086375
-
-# dark teal
-set $xblue #073b4c
-
-# golden pollen
-set $xyellow #fcca46
-
-# alabaster greg
-set $xwhite #e7e7e7
-
-
-# class                 border		bground		text    indicator	child_border
-
-# window that has focus
-client.focused          $xyellow	$xyellow	$xwhite    $xyellow		$xyellow
-
-# window that does not have focus
-client.unfocused				$xgreen		$xgreen		$xwhite    $xgreen		$xgreen
-
-# most-recently focused window within container which is not focused
-client.focused_inactive $xorange	$xorange	$xwhite    $xorange		$xorange
-
-# window with an urgency hit--only works for xwayland windows
-client.urgent           #2F343A		#CC241D		#FBF1C7   #CC241D			#CC241D
-
 
 
 ### --------------------

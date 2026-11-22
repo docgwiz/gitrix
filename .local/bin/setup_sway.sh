@@ -79,60 +79,37 @@ trap 'handle_error $LINENO' ERR
 
 create_symlinks() {
 	
-# find: get files and store them in the array
-# -type f: only matches files (excludes directories)
-# -maxdepth 1: limits search to the specified directory
-# -printf "%f\\n": prints only the filename without the path, 
-#                  followed by a newline
-#  printf supports the \0 escape sequence to represent a null characte
-# -print0: print the full file name followed by a null character
-
-# readarray: reads lines from input into an array
-# -t: removes trailing delimiter (newline by default) from 
-#     each line read into the array element
-# -d: specifies a delimiter between array elements (e.g. '' aka null) 
-
-	local CONFIGREPO_DIR="$1" 
-	# this is the git repo folder where Sway config files are located
+  local REPO_DIR="$1" 
+	# this is the git repo folder where config/setup files are located
 	local SYMLINK_DIR="$2" 
-	# this is a Sway config folder where sym links/pointers are located
+	# this is a folder where sym links/pointers to config/setup files are located
 
-	readarray -t FNAMES_ARRAY < <(find "$CONFIGREPO_DIR" -maxdepth 1 -type f -printf "%f\\n")
+  mkdir -p $SYMLINK_DIR
 
-	# readarray -d '' FNAMES_ARRAY < <(find "$CONFIGREPO_DIR" -maxdepth 1 -type f -printf "%f\\0")
+  cp --no-dereference --recursive --preserve=all --symbolic-link --update=none "$REPO_DIR/." "$SYMLINK_DIR/"
+  # The /. addresses the classic cp nesting problem: 
+  # when the destination directory already exists, cp copies 
+  # the source directory into it, 
+  # creating $SYMLINK_DIR/.config/.config/... instead of $SYMLINK_DIR/.config/.... 
+  # The fix: use /. on the source (not just a trailing slash)
+  # The /. means "the contents of this directory" rather than "the directory itself" 
+  # This works regardless of whether the destination exists — no nesting either way
+  
+  # --no-dereference = symlinks are copied as symlinks in all cases, 
+    # including non-recursive copies; 
+    # the destination gets a new symlink with 
+    # the same target string as the source 
+  # --recursive = copy directories recursively
+  # --preserve=all = preserve mode,ownership,timestamps,links,context,xattr
+  # --symbolic-link = create symlinks instead of copying files
+  # --update=none = never replace any existing file in the destination.
 
-  for fname in "${FNAMES_ARRAY[@]}"; do
-
-		#create symfile directory if it doesn't exist			
-		if [[ ! -d "$SYMLINK_DIR" ]]; then
-			mkdir -p "$SYMLINK_DIR"
-			echo -e "\nCreated $SYMLINK_DIR\n"
-		fi
-
-		CONFIGFILE_PATH="$CONFIGREPO_DIR/$fname"
-		SYMLINK_PATH="$SYMLINK_DIR/$fname"
-
-		# Handle existing symlinks in the SYMFILE directory
-		# the -e option checks if file exists
-		# the -L option checks if file exists and is a symlink
-		# Using [[ ... ]] is preferred in Bash over [ ... ] 
-		# as it is more robust
-		if [[ -e "$SYMLINK_PATH" || -L "$SYMLINK_PATH" ]]; then
-			mv "$SYMLINK_PATH" "${SYMLINK_PATH}.bak"
-			echo -e "\nBacked up existing item to ${SYMLINK_PATH}.bak"
-		fi
-
-		#Create the symlink
-		ln -s "$CONFIGFILE_PATH" "$SYMLINK_PATH"
-		echo -e "\nCreated new symlink: $SYMLINK_PATH"
-
-	done
 }
 
 
-# ======
-# SCRIPT
-# ======
+# =====================
+# SCRIPTS
+# =====================
 
 # ---------------
 # UPDATE PACKAGES
@@ -141,7 +118,7 @@ echo -e "\n\nScript will update packages ..."
 if confirm_go; then
 	sudo apt update
 else
-	echo -e "Update cancelled. Script file terminated.\n"
+	echo -e "Package updates cancelled. Script file terminated.\n"
 	exit 0
 fi
 
@@ -265,6 +242,7 @@ if confirm_go; then
 	sudo apt install fonts-font-awesome -y
 fi
 
+
 # Install nerd fonts
 echo -e "\n\nScript will install nerd fonts ..."
 if confirm_go; then 
@@ -285,7 +263,6 @@ if confirm_go; then
 	)
 	# -a flag declares a variable as an indexed array
 
-
 	for NFONT_NAME in "${NFONT_NAME_ARRAY[@]}"; do
 		NFONT_FNAME="${NFONT_NAME}.zip" 
 		NFONT_DIR="${FONT_DIR}/${NFONT_NAME}"
@@ -298,31 +275,6 @@ if confirm_go; then
 		rm -fv "$NFONT_PATH"
 	done   
 fi
-
-
-# Install nerdfont packages
-# FONTSRC_DIR="https://dufs.docgwiz.com/fonts/nerdfonts/"
-# FONTDEST_DIR="$HOME/.local/share/fonts/"
-
-# echo -e "\n\nScript will install nerd font files ..."
-# if confirm_go; then 	
-#	  echo -e "\nNerdFonts will be copied from $FONTSRC_DIR to $FONTDEST_DIR"
-#	  echo -e "\nAccessing nerd fonts on https://dufs.docgwiz.com"	
-#	  wget --no-verbose --recursive --timestamping \
-#				--no-parent --no-host-directories --cut-dirs=2 \
-#				--accept="*.ttf,*.otf" \
-#				--directory-prefix=$FONTDEST_DIR \
-#				--user=docgwiz --ask-password \
-#				$FONTSRC_DIR  
- 
-#	  if [ $? -eq 0 ]; then
-#     echo -e "\nWget succeeded"
-#		  echo -e "\nContents of $FONTDEST_DIR\n"
-#		  ls -la $FONTDEST_DIR
-#	  else
-#     echo -e "\nWget failed"
-#	  fi
-# fi
 
 
 # Rebuild the font cache:
@@ -367,7 +319,7 @@ if confirm_go; then
 	# AND RECOMMENDS gvfs 
 
 	sudo apt install xdg-desktop-portal-wlr -y
-# xdg...wlr installs pipewire, pipewire-pulse, wireplumber, slurp et al
+  # xdg-desktop-portal-wlr installs pipewire, pipewire-pulse, wireplumber, slurp et al
 
 	sudo apt install xdg-desktop-portal-gtk -y
 	sudo apt install xdg-utils -y
@@ -378,7 +330,7 @@ fi
 
 # ----------------
 # INSTALL XWAYLAND
-echo -e "\n\nScript will install Xwayland for packages that need X11 ..."
+echo -e "\n\nScript will install Xwayland for packages that need X11 support ..."
 if confirm_go; then 
 	sudo apt install xwayland -y
 fi
@@ -466,7 +418,7 @@ if confirm_go; then
 	sudo apt install clipman -y
 fi
 
-echo -e "\n\nScript will install more utilities ..."
+echo -e "\n\nScript will install additional utilities ..."
 if confirm_go; then
 
 	sudo apt install dialog -y
@@ -487,10 +439,9 @@ if confirm_go; then
 	sudo apt install htop -y
  	# text-based system monitor
 	
-	echo -e "\n\n"
 	sudo apt install gimp -y
-	echo -e "\n\n"
-	sudo apt install imagemagick -y
+	
+  sudo apt install imagemagick -y
 	# creating, editing, converting, and displaying images
 	# gimp supports imagemagick
 	
@@ -526,42 +477,52 @@ if confirm_go; then
 fi
 
 
-# ----------------------------------
-# CREATE SYM LINKS FOR SHELL SCRIPTS
 
-echo -e "\n\nScript will create sym links for shell scripts ..."
+#---------------------------------
+# CREATE SYMLINKS TO DOT FILES
+
+echo -e "\n\nScript will create sym links for dotfiles ..."
 if confirm_go; then 
-	SCRIPTFILE_DIR="$REPO_DIR/.local/bin"
-	SYMLINK_DIR="$HOME/.local/bin"
-	create_symlinks "$SCRIPTFILE_DIR" "$SYMLINK_DIR"
-fi
+  
+  SRC="$REPO_DIR"
+  
+  for file in "$SRC"/.*; do
+    [ -f "$file" ] || continue          # skip dirs, broken globs
+    dotfile="$(basename "$file")"
+    target="$HOME/$dotfile"
 
-
-# -----------------------------
-# CREATE SYM LINKS FOR DOTFILES
-
-echo -e "\n\nScript will create sym links for dot files ..."
-if confirm_go; then 
-	DOTFILE_DIR="$REPO_DIR"
-	SYMLINK_DIR="$HOME"
-	create_symlinks "$DOTFILE_DIR" "$SYMLINK_DIR"
+    if [ -e "$target" ] || [ -L "$target" ]; then
+		  mv "$target" "$target.bak"
+      echo -e "\n\n$target exists: backed up"
+	  fi
+    
+	  ln --symbolic "$file" "$target"
+    echo "LINKED: $target -> $file"
+  done   
 fi
 
 
 # -----------------------------------------
-# CREATE SYM LINKS FOR PACKAGE CONFIG FILES
+# CREATE SYM LINKS FOR SHELL SCRIPTS
 
-SWAY_PACKS=("sway" "starship" "foot" "waybar" "vim" "vifm" "wofi" "mako" "fastfetch")
+echo -e "\n\nScript will create sym links for bash shell scripts ..."
+if confirm_go; then 
+	SRC_DIR="$REPO_DIR/.local/bin"
+  DST_DIR="$HOME/.local/bin"
+	create_symlinks "$SRC_DIR" "$DST_DIR"
+fi
+
+
+# -----------------------------------------
+# CREATE SYM LINKS FOR CONFIG FILES
 
 echo -e "\n\nScript will create sym links for config files ..."
 if confirm_go; then 
-	CONFIG_DIR=".config"
-	for PACK_DIR in "${SWAY_PACKS[@]}"; do
-		CONFIGFILE_DIR="$REPO_DIR/$CONFIG_DIR/$PACK_DIR"
-		SYMLINK_DIR="$HOME/$CONFIG_DIR/$PACK_DIR"
-		create_symlinks "$CONFIGFILE_DIR" "$SYMLINK_DIR"
-	done
+	SRC_DIR="$REPO_DIR/.config"
+  DST_DIR="$HOME/.config"
+	create_symlinks "$SRC_DIR" "$DST_DIR"
 fi
+
 
 
 # -----------------------------
