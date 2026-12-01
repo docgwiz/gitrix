@@ -25,10 +25,10 @@ include $HOME/.config/sway/config.d/variables.conf
 ### SYSTEM-WIDE INCLUDES
 ### --------------------
 
-# Include Sway's sytem-wide .conf files:
+# Include all Sway's system-wide .conf files (use asterisk):
 include /etc/sway/config.d/* 
 
-# Two files that will likely be included:
+# Two files that will likely be included from /etc/sway/config.d:
 
 # /etc/sway/config.d/40-sway-background.conf
 # This file sets the display background.
@@ -44,39 +44,41 @@ include /etc/sway/config.d/*
 # Unlike 40-sway-background.conf which comes from the separate sway-backgrounds package, 
 # this one is a dpkg conffile shipped directly by sway. 
 
-# WAYLAND_DISPLAY variable	
-# Specifies which Wayland display socket to connect to	
-# Needed by xdg-desktop-portal-wlr, Flatpak, PipeWire screencast, 
-# and any Wayland client started outside Sway 
+	# WAYLAND_DISPLAY variable	
+	# Specifies which Wayland display socket to connect to	
+	# Needed by xdg-desktop-portal-wlr, Flatpak, PipeWire screencast, 
+	# and any Wayland client started outside Sway 
 
-# DISPLAY variable
-# Specifies the X11 display (set by XWayland)	
-# Needed by X11 apps under XWayland, 
-# and xdg-desktop-portal backends that check for X
+	# DISPLAY variable
+	# Specifies the X11 display (set by XWayland)	
+	# Needed by X11 apps under XWayland, 
+	# and xdg-desktop-portal backends that check for X
 
-# SWAYSOCK variable
-# Specifies the path to the Sway IPC socket
-# Needed by swaymsg, swaynag, swaylock, any tool that talks to Sway's IPC
+	# SWAYSOCK variable
+	# Specifies the path to the Sway IPC socket
+	# Needed by swaymsg, swaynag, swaylock, any tool that talks to Sway's IPC
 
-# XDG_CURRENT_DESKTOP variable
-# Specifies wWhich desktop/compositor is running (value=sway)	
-# Needed by xdg-desktop-portal, which uses it to pick the right backend 
-# (e.g. wlr vs gtk vs kde); without it, xdg-desktop-portal-wlr won't start
+	# XDG_CURRENT_DESKTOP variable
+	# Specifies wWhich desktop/compositor is running (value=sway)	
+	# Needed by xdg-desktop-portal, which uses it to pick the right backend 
+	# (e.g. wlr vs gtk vs kde); without it, xdg-desktop-portal-wlr won't start
 
 
 ### --------------------
 ### CONFIGURE BACKGROUND
 ### --------------------
 
-# Set background
+# If the sway-backgrounds package is installed, it will create 
+# a system configuration file: /etc/sway/config.d/40-sway-background.conf
+# that specifies the background image.
+ 
+# Or ... you can un-install the sway-backgrounds package 
+# with "sudo apt remove sway-backgrounds" and  
+# configure the background here:
+
 # output * bg $DenimBlue solid_color
 # output * bg /usr/share/backgrounds/sway/Sway_Wallpaper_Blue_1920x1080.png fill
 # output * bg $HOME/.config/sway/kk-mud-bay-01.jpg fill
-
-# If you installed the sway-backgrounds package, it will create 
-# a system configuration file: /etc/sway/config.d/40-sway-background.conf 
-# You can uninstall the sway-backgrounds package (sudo apt remove sway-backgrounds) 
-# if configuring the bacground here. 
 
 
 ### -----------------
@@ -232,6 +234,7 @@ bindsym $LogoKey+Shift+space exec $alt-menu
 
 # AI app shortcut 
 bindsym $LogoKey+a exec $aiapp
+bindsym $LogoKey+Shift+a exec $alt-aiapp
 
 # browser shortcut
 bindsym $LogoKey+b exec $browser
@@ -326,7 +329,7 @@ set $VimEShortcuts "VIM edit \n-----------------------------\n\
 set $AppShortcuts "App \n-----------------------------\n\
 Cmd+Enter\t Foot\n\
 Cmd+(Shift)+Spc\t WMenu (Wofi)\n\
-Cmd+a\t\t ChatGPT\n\
+Cmd+(Shift)+a\t ChatGPT (Claude)\n\
 Cmd+(Shift)+b\t Brave (Firefox)\n\
 Cmd+d\t\t Libre Office\n\
 Cmd+(Shift)+f\t ViFM (Thunar)\n\
