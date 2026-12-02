@@ -111,10 +111,21 @@ create_symlinks() {
 # SCRIPTS
 # =====================
 
+
+# ---------------
+# WELCOME
+
+echo -e "\n\n\n"
+echo "===================================================="
+echo "WELCOME TO THE SWAY SETUP SCRIPT"
+echo "===================================================="
+
+ 
 # ---------------
 # UPDATE PACKAGES
 
-echo -e "\n\nScript will update packages ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will update packages ..."
 if confirm_go; then
 	sudo apt update
 else
@@ -126,7 +137,8 @@ fi
 # -----------------------------
 # INSTALL FILE MANAGEMENT UTILS
 
-echo -e "\n\nScript will install file management utilities ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will install file management utilities ..."
 if confirm_go; then 
 	sudo apt install curl -y
 	sudo apt install wget -y
@@ -138,7 +150,8 @@ fi
 # -----------------------------------
 # INSTALL NETWORK MANAGEMENT UTILIIES
 
-echo -e "\n\nScript will install network management utilities ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will install network management utilities ..."
 if confirm_go; then
 	sudo apt install network-manager network-manager-applet -y
   sudo apt install wavemon -y
@@ -148,7 +161,8 @@ fi
 # -------------------------------------
 # INSTALL HARDWARE MANAGEMENT UTILITIES
 
-echo -e "\n\nScript will install hardware management utilities ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will install hardware management utilities ..."
 if confirm_go; then
 	sudo apt install inxi --no-install-recommends
 	sudo apt install hwinfo -y
@@ -159,7 +173,8 @@ fi
 # -----------------
 # INSTALL FASTFETCH
 
-echo -e "\n\nScript will install fastfetch ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will install fastfetch ..."
 if confirm_go; then 
 	sudo apt install fastfetch -y
 fi
@@ -168,7 +183,8 @@ fi
 # ---------------------
 # INSTALL BRAVE BROWSER
 
-echo -e "\n\nScript will install brave browser ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will install brave browser ..."
 if confirm_go; then 
 	sudo curl -fsSLo /usr/share/keyrings/brave-browser-archive-keyring.gpg https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
 	sudo curl -fsSLo /etc/apt/sources.list.d/brave-browser-release.sources https://brave-browser-apt-release.s3.brave.com/brave-browser.sources
@@ -180,7 +196,8 @@ fi
 # -------------------
 # INSTALL FIREFOX-ESR
 
-echo -e "\n\nScript will install firefox-esr ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will install firefox-esr ..."
 if confirm_go; then 
 	sudo apt install firefox-esr -y
 fi
@@ -189,7 +206,8 @@ fi
 # -----------
 # INSTALL VIM
 
-echo -e "\n\nScript will install vim ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will install vim ..."
 if confirm_go; then 
 	sudo apt install vim -y
 fi
@@ -200,7 +218,8 @@ fi
 
 VIM_NOSYNC="$HOME/.local/tmp/vim/"
 
-echo -e "\n\nScript will create $VIM_NOSYNC for Vim's swap, backup, and undo files ...\n"
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will create $VIM_NOSYNC for Vim's swap, backup, and undo files ...\n"
 if confirm_go; then 
 	# -e FILE	Returns true if the file/path exists.
 	# -f FILE	Returns true if the file exists and is a regular file.
@@ -215,7 +234,8 @@ fi
 
 
 # Make Vim the default editor
-echo -e "\n\nScript will offer default editor selection ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will offer default editor selection ..."
 if confirm_go; then 
 	sudo update-alternatives --config editor
 fi
@@ -224,7 +244,8 @@ fi
 # -----------------
 # INSTALL VIFM
 
-echo -e "\n\nScript will install vifm TUI file manager ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will install vifm TUI file manager ..."
 if confirm_go; then 
 	sudo apt install vifm -y
 fi
@@ -234,7 +255,8 @@ fi
 # INSTALL FONT PACKAGES
 
 # Install apt repo font packages
-echo -e "\n\nScript will install apt repository font packages ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will install apt repository font packages ..."
 if confirm_go; then 
 	# Install recommended fonts
 	sudo apt install fonts-recommended -y
@@ -244,7 +266,8 @@ fi
 
 
 # Install nerd fonts
-echo -e "\n\nScript will install nerd fonts ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will install nerd fonts ..."
 if confirm_go; then 
 
 	FONT_DIR="${HOME}/.local/share/fonts"
@@ -278,7 +301,8 @@ fi
 
 
 # Rebuild the font cache:
-echo -e "\n\nScript needs to rebuild the font cache ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script needs to rebuild the font cache ..."
 if confirm_go; then
 	fc-cache --force
 	# --force: Forces regeneration, even if cache seems up-to-date
@@ -291,7 +315,8 @@ fi
 # ------------
 # INSTALL SWAY
 
-echo -e "\n\nScript will install Sway WM ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will install Sway WM ..."
 if confirm_go; then 
 	sudo apt install sway -y
 	# This will automatically install dependencies, including
@@ -306,7 +331,8 @@ fi
 # -------------------------------------
 # INSTALL RECOMMENDED PACKAGES FOR SWAY
 
-echo -e "\n\nScript will install recommended packages for Sway WM ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will install recommended packages for Sway WM ..."
 if confirm_go; then 
 	# Install recommended packages:
 	sudo apt install swaylock swayidle sway-backgrounds -y
@@ -330,7 +356,9 @@ fi
 
 # ----------------
 # INSTALL XWAYLAND
-echo -e "\n\nScript will install Xwayland for packages that need X11 support ..."
+
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will install Xwayland for packages that need X11 support ..."
 if confirm_go; then 
 	sudo apt install xwayland -y
 fi
@@ -340,7 +368,8 @@ fi
 # CREATE AN ENVIRONMENT FILE
 # create /etc/environment with root privileges
 
-echo -e "\n\nScript will create an environment file ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will create an environment file ..."
 if confirm_go; then 
 	ENV_FILE="/etc/environment"
 
@@ -375,7 +404,8 @@ fi
 # --------------
 # INSTALL WAYBAR
 
-echo -e "\n\nScript will install Waybar ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will install Waybar ..."
 if confirm_go; then 
 	sudo apt install waybar -y
 fi
@@ -384,41 +414,48 @@ fi
 # ------------------------------
 # INSTALL SWAY SUPPORT UTILITIES
 
-echo -e "\n\nScript will install brightnessctl ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will install brightnessctl ..."
 if confirm_go; then 
 	sudo apt install brightnessctl -y
 fi
 
-echo -e "\n\nTweaking brightnessctl!\nScript will add $USER to video and input groups ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Tweaking brightnessctl!\nScript will add $USER to video and input groups ..."
 if confirm_go; then 
 	sudo usermod -a -G video "$USER"
 	sudo usermod -a -G input "$USER"
 	groups "$USER"	
 fi
 
-echo -e "\n\nScript will install pulseaudio and suggested packages ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will install pulseaudio and suggested packages ..."
 if confirm_go; then 
 	sudo apt install pulseaudio -y
 	sudo apt install pavucontrol -y
 fi
 
-echo -e "\n\nScript will install polkit and MATE policy authentication package ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will install polkit and MATE policy authentication package ..."
 if confirm_go; then
 	sudo apt install polkitd -y			
 	sudo apt install mate-polkit -y
 fi
 
-echo -e "\n\nScript will install wl-clipboard ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will install wl-clipboard ..."
 if confirm_go; then 
 	sudo apt install wl-clipboard -y
 fi
 
-echo -e "\n\nScript will install clipman ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will install clipman ..."
 if confirm_go; then
 	sudo apt install clipman -y
 fi
 
-echo -e "\n\nScript will install additional utilities ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will install additional utilities ..."
 if confirm_go; then
 
 	sudo apt install dialog -y
@@ -452,7 +489,8 @@ fi
 # INSTALL MAKO
 
 # Mako needs the libnotify package:
-echo -e "\n\nScript will install mako ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will install mako ..."
 if confirm_go; then 
 	sudo apt install libnotify-bin -y
 	sudo apt install mako-notifier -y
@@ -462,7 +500,8 @@ fi
 # ------------
 # INSTALL WOFI
 
-echo -e "\n\nScript will install wofi ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will install wofi ..."
 if confirm_go; then 
 	sudo apt install wofi -y
 fi
@@ -471,17 +510,18 @@ fi
 # ----------------
 # INSTALL STARSHIP
 
-echo -e "\n\nScript will install starship ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will install starship ..."
 if confirm_go; then 
 	sudo apt install starship -y
 fi
 
 
-
 #---------------------------------
 # CREATE SYMLINKS TO DOT FILES
 
-echo -e "\n\nScript will create sym links for dotfiles ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will create sym links for dotfiles ..."
 if confirm_go; then 
   
   SRC="$REPO_DIR"
@@ -505,7 +545,8 @@ fi
 # -----------------------------------------
 # CREATE SYM LINKS FOR SHELL SCRIPTS
 
-echo -e "\n\nScript will create sym links for bash shell scripts ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will create sym links for bash shell scripts ..."
 if confirm_go; then 
 	SRC_DIR="$REPO_DIR/.local/bin"
   DST_DIR="$HOME/.local/bin"
@@ -516,13 +557,13 @@ fi
 # -----------------------------------------
 # CREATE SYM LINKS FOR CONFIG FILES
 
-echo -e "\n\nScript will create sym links for config files ..."
+echo -e "\n\n-----------------------------------------------------"
+echo "Script will create sym links for config files ..."
 if confirm_go; then 
 	SRC_DIR="$REPO_DIR/.config"
   DST_DIR="$HOME/.config"
 	create_symlinks "$SRC_DIR" "$DST_DIR"
 fi
-
 
 
 # -----------------------------
@@ -534,9 +575,11 @@ fi
 # ~/vim-plugged : location of plugins
 
 
-
 # ----
 # EXIT
 
-echo -e "\n\n\nFINISHED!\nSway setup script completed\n\n"
+echo -e "\n\n\n"
+echo "===================================================="
+echo "FINISHED! Sway setup script complete."
+echo "===================================================="
 exit 0
