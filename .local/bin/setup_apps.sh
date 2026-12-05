@@ -1,20 +1,9 @@
 #!/bin/bash
 
-# location: ~/.local/bin/<filename>
+# location: .../.local/bin/<filename>
 
 # See manual:
 # https://manpages.debian.org/trixie/rsync/rsync.1.en.html
-
-# Source path WITH a trailing slash (/): 
-# This tells rsync to copy the contents of the source directory. 
-# The files and subdirectories within the source are copied directly
-# into the destination directory.
-
-# Source path WITHOUT a trailing slash: 
-# This tells rsync to copy the source directory itself 
-# into the destination. 
-# An extra directory level with the source directory's name 
-# is created inside the destination.
 
 # Always use absolute paths (paths starting with /) in scripts
 # to ensure the command behaves consistently 
@@ -65,114 +54,6 @@ trap 'handle_error $LINENO' ERR
 
 
 # ------------------------------------------------------------
-# DOWNLOAD FILES
-
-download_file() {
-    local url="$1"
-    local filename="$2"
-
-    echo -e "\n\nDownloading $filename from $url\n"
-
-    curl \
-        --fail \
-        --location \
-        --progress-bar \
-        --output "$DOWNLOAD_DIR/$filename" \
-        "$url"
-
-    echo "\nDownloaded $DOWNLOAD_DIR/$filename\n"
-}
-
-
-# ---------------------------------------------
-# DOWNLOAD PROTON MAIL
-#
-# Proton publishes the current Linux DEB through its download
-# infrastructure. We obtain the current download URL from
-# Proton's download page rather than hard-coding a version.
-
-download_proton_mail() {
-
-    echo
-    echo "----------------------------------------------"
-    echo " Proton Mail Desktop"
-    echo "----------------------------------------------"
-
-    local page
-    local url
-    local filename
-
-    page="$(curl --fail --location --silent \
-        'https://proton.me/mail/download')"
-
-    # Look for the Linux DEB download.
-    url="$(
-        printf '%s\n' "$page" |
-        grep -oE 'https?[^"]+\.deb[^"]*' |
-        grep -i 'proton' |
-        head -n 1 ||
-        true
-    )"
-
-    if [[ -z "$url" ]]; then
-        echo "ERROR: Could not find the Proton Mail DEB download URL."
-        echo
-        echo "Proton may have changed its download page."
-        return 1
-    fi
-
-    filename="$(basename "${url%%\?*}")"
-
-    download_file "$url" "$filename"
-}
-
-
-# ------------------------------------------------------------
-# DOWNLOAD 1PASSWORD
-#
-# The official 1Password Linux download page provides the
-# Debian/Ubuntu .deb package.
-#
-# We deliberately download the .deb rather than configuring
-# the repository or installing anything.
-
-download_1password() {
-
-    echo
-    echo "----------------------------------------------"
-    echo " 1Password"
-    echo "----------------------------------------------"
-
-    local page
-    local url
-    local filename
-
-    page="$(
-        curl --fail --location --silent \
-        'https://1password.com/downloads/linux'
-    )"
-
-    url="$(
-        printf '%s\n' "$page" |
-        grep -oE 'https?[^"]+\.deb[^"]*' |
-        head -n 1 ||
-        true
-    )"
-
-    if [[ -z "$url" ]]; then
-        echo "ERROR: Could not find the 1Password DEB download URL."
-        echo
-        echo "1Password may have changed its download page."
-        return 1
-    fi
-
-    filename="$(basename "${url%%\?*}")"
-
-    download_file "$url" "$filename"
-}
-
-
-# ------------------------------------------------------------
 # DOWNLOAD OBSIDIAN
 #
 # Obsidian publishes its official releases through:
@@ -182,40 +63,42 @@ download_1password() {
 # We query the GitHub API for the latest release and select
 # the Debian package from its assets.
 
-download_obsidian() {
+install_obsidian() {
 
-    echo
-    echo "----------------------------------------------"
-    echo " Obsidian"
-    echo "----------------------------------------------"
+	echo
+  echo "----------------------------------------------"
+  echo " Install Obsidian"
+  echo "----------------------------------------------"
+	echo
 
-    local api
-    local url
-    local filename
+	APPDIR="$HOME/AppImagesTEST"
+	APP="Obsidian"
+	mkdir -p "$APPDIR"
 
-    api="$(
-        curl --fail --location --silent \
-        'https://api.github.com/repos/obsidianmd/obsidian-releases/releases/latest'
-    )"
+	# --- Download latest AppImage from GitHub releases ---
+	TAG=$(curl -fsSI "https://github.com/obsidianmd/obsidian-releases/releases/latest" \
+       | tr -d '\r' | grep -i '^location:' | rev | cut -d/ -f1 | rev)
+	VERSION="${TAG#v}"
+	URL="https://github.com/obsidianmd/obsidian-releases/releases/download/${TAG}/Obsidian-${VERSION}.AppImage"
 
-    url="$(
-        printf '%s\n' "$api" |
-        grep -oE '"browser_download_url": "[^"]+\.deb"' |
-        sed -E 's/^"browser_download_url": "([^"]+)".*$/\1/' |
-        head -n 1 ||
-        true
-    )"
+	echo "Downloading Obsidian ${VERSION}..."
+	curl -fL -o "${APPDIR}/${APP}.AppImage" "$URL"
+	chmod +x "${APPDIR}/${APP}.AppImage"
 
-    if [[ -z "$url" ]]; then
-        echo "ERROR: Could not find the Obsidian DEB download URL."
-        return 1
-    fi
+	# --- Create .desktop entry for Sway ---
+	mkdir -p "$HOME/.local/share/applications"
+	cat > "$HOME/.local/share/applications/${APP}.desktop" <<EOF
+	[Desktop Entry]
+	Type=Application
+	Name=Obsidian
+	Exec=${APPDIR}/${APP}.AppImage
+	Icon=${APPDIR}/${APP}.AppImage
+	Terminal=false
+	Categories=Office;Utility;
+EOF
 
-    filename="$(basename "${url%%\?*}")"
-
-    download_file "$url" "$filename"
+echo -e "\nObsidian Installed.\nLaunch with: ${APPDIR}/${APP}.AppImage."   
 }
-
 
 # =============================
 # MAIN
@@ -224,7 +107,11 @@ download_obsidian() {
 # ------------------------
 # ENABLE PIPEFAIL
 
-# When pipefail is enabled, the pipeline's exit status becomes the exit status of the last command to exit with a non-zero status (or zero if all commands succeed).  This ensures that errors in any part of the pipeline are properly propagated, allowing scripts using set -e to detect and handle failures accurately. 
+# When pipefail is enabled, the pipeline's exit status 
+# becomes the exit status of the last command to exit with a non-zero status 
+# (or zero if all commands succeed).  
+# This ensures that errors in any part of the pipeline are properly propagated, 
+# allowing scripts using set -e to detect and handle failures accurately. 
 
 set -euo pipefail
 
@@ -241,102 +128,20 @@ else
 fi
 
 
-# ---------------------------------------
-# SET DOWNLOAD DIRECTORY FOR DEB PACKAGES
-
-DOWNLOAD_DIR="${HOME}/Downloads/debs"
-
-if [ -d "$DOWNLOAD_DIR" ]; then
-  echo -e "\n\n$DOWNLOAD_DIR exists.\nDownloading ...\n\n"
-else
-  echo -e "\n\nCreating $DOWNLOAD_DIR ...\n"
-	mkdir -p "$DOWNLOAD_DIR"
-  echo -e "\n\nDownloading ...\n\n"
-fi   
-
-
-# ----------------------------
-# DOWNLOAD LATEST DEB PACKAGES
-
-# Check required commands
-for command in curl grep sed sort; do
-    if ! command -v "$command" >/dev/null 2>&1; then
-        echo "ERROR: '$command' is required but was not found."
-        exit 1
-    fi
-done
 
 FAILED=0
 
-download_proton_mail || FAILED=1
-download_1password || FAILED=1
-download_obsidian || FAILED=1
+# install_proton_mail || FAILED=1
+# install_1password || FAILED=1
+install_obsidian || FAILED=1
 
-
-# ------------------
-# WRAP UP DOWNLOADS
-
-echo "=============================================="
-echo " Download complete"
-echo "=============================================="
-echo
-echo "Files in $DOWNLOAD_DIR"
-echo
-
-ls -lh "$DOWNLOAD_DIR"
-
-echo
 
 if [[ "$FAILED" -ne 0 ]]; then
-    echo "WARNING: One or more downloads failed!"
-    exit 1
+  echo "WARNING: One or more downloads failed!"
+  exit 1
 fi
 
-echo -e "\nAll downloads completed successfully!\nNow installing packages ..."
+echo -e "\nAll installations succeeded without error."
 
-
-# -----------------------------
-# INSTALL 1PASSWWORD
-
-echo -e "\n\nScript will install 1Password app ..."
-#if confirm_go; then 
-	# sudo apt install $DOWNLOAD_DIR/1password-latest.deb
-#fi
-
-
-# -----------------------------
-# INSTALL OBSIDIAN
-
-
-
-# -----------------------------
-# INSTALL PROTON APPS
-
-
-
-# -----------------------------
-# INSTALL CHATGPT
-
-
-
-# -----------------------------
-# INSTALL THUNAR
-
-echo -e "\n\nScript will install Thunar file manager ..."
-if confirm_go; then
-	sudo apt install thunar thunar-volman thunar-archive-plugin   
-fi
-
-
-# -----------------------------------
-# INSTALL THUNDERBIRD
-
-echo -e "\n\nScript will install Thunderbird app ..."
-
-
-# ----------------------------------
-# EXIT
-
-echo -e "\n\nFINISHED! Apps setup script completed\n\n"
 exit 0
 

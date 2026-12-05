@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# location: ~/.local/bin/<filename>
+# location: .../.local/bin/<filename>
 
 # See manual:
 # https://manpages.debian.org/trixie/rsync/rsync.1.en.html
