@@ -3,11 +3,14 @@
 # exists.
 
 # Wayland / Sway session variables (inherited by Sway and its children)
-export XDG_CURRENT_DESKTOP=sway
-export XDG_SESSION_TYPE=wayland
-export QT_QPA_PLATFORM=wayland
-export GDK_BACKEND=wayland
-export MOZ_ENABLE_WAYLAND=1
+# NOTE: these variables no longer need to be set explicity
+# if running Sway from the terminal
+# export QT_QPA_PLATFORM=wayland
+#	export GDK_BACKEND=wayland
+#	export SDL_VIDEODRIVER=wayland
+#	export MOZ_ENABLE_WAYLAND=1
+#	export XDG_CURRENT_DESKTOP=sway
+#	export XDG_SESSION_TYPE=wayland
 
 # if running bash
 if [ -n "$BASH_VERSION" ]; then

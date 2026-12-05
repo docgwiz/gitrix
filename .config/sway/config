@@ -56,21 +56,21 @@ include $HOME/.config/sway/config.d/keybinds.conf
 # Include all Sway's system-wide .conf files (use asterisk):
 include /etc/sway/config.d/* 
 
-# Two files that will likely be included from /etc/sway/config.d:
+# TWO FILES will likely be included from /etc/sway/config.d:
 
+# FILE 1
 # /etc/sway/config.d/40-sway-background.conf
 # This file sets the display background.
-# This file is created automatically by the sway-backgrounds package 
-# when it is installed on Debian 13 (Trixie).  
+# 40-sway-background.conf which is created automatically
+# when the sway-backgrounds package is installed. 
 # This package is a recommended dependency of sway, 
 # meaning it is installed by default during a standard installation. 
 
+# FILE 2
 # /etc/sway/config.d/50-systemd-user.conf
+# 50-systemd-user.conf is a dpkg conffile created by sway. 
 # This file imports variables into systemd.
 # See below for explanation of each variable.
-# This file is created by the sway package itself.  
-# Unlike 40-sway-background.conf which comes from the separate sway-backgrounds package, 
-# this one is a dpkg conffile shipped directly by sway. 
 
 	# WAYLAND_DISPLAY variable	
 	# Specifies which Wayland display socket to connect to	

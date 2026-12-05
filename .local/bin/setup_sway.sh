@@ -108,7 +108,7 @@ create_symlinks() {
 
 
 # =====================
-# SCRIPTS
+# SCRIPT
 # =====================
 
 
@@ -361,43 +361,6 @@ echo -e "\n\n\n-----------------------------------------------------"
 echo "Script will install Xwayland for packages that need X11 support ..."
 if confirm_go; then 
 	sudo apt install xwayland -y
-fi
-
-
-# --------------------------
-# CREATE AN ENVIRONMENT FILE
-# create /etc/environment with root privileges
-
-echo -e "\n\n\n-----------------------------------------------------"
-echo "Script will create an environment file ..."
-if confirm_go; then 
-	ENV_FILE="/etc/environment"
-
-	# -e FILE	Returns true if the file/path exists.
-	# -f FILE	Returns true if the file exists and is a regular file.
-	# -d FILE	Returns true if the file exists and is a directory.
-	if [[ -e "$ENV_FILE" ]]; then
-		echo -e "\n$ENV_FILE exists. Backing up ..."
-		sudo mv "$ENV_FILE" "$ENV_FILE.bak"
-	else
-		echo -e "\nCreating $ENV_FILE ...\n"
-
-		# The printf command is more reliable than echo for interpreting
-		# escape sequences consistently across various systems. 
-		# It does not automatically add a trailing newline, 
-		# so you must include \n at the end if desired. 
-		printf -v ENV_CONTENT "XDG_CURRENT_DESKTOP=sway\nMOZ_ENABLE_WAYLAND=1\nQT_QPA_PLATFORM=wayland\nCLUTTER_BACKEND=wayland\nSDL_VIDEODRIVER=wayland"
-	
-		# The tee command is a common and effective way to 
-		# redirect output to a root-owned file because tee itself 
-		# is executed with sudo privileges. 
-		# The > /dev/null part prevents tee from outputting the content 
-		# to standard output, keeping your script's output clean. 
-		echo "$ENV_CONTENT" | sudo tee -a "$ENV_FILE" > /dev/null
-
-		echo -e "File complete.\n\n$ENV_FILE = \n"
-		cat $ENV_FILE
-	fi
 fi
 
 
