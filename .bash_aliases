@@ -26,6 +26,7 @@ alias qqvim='sudoedit'
 # launches default editor (Vim) with root privileges
 # while using regular user editor config files and plugins
 alias qqff='fastfetch'
+alias qqup='sudo apt update && sudo apt upgrade -y'
 
 
 # ---------------
