@@ -54,7 +54,42 @@ trap 'handle_error $LINENO' ERR
 
 
 # ------------------------------------------------------------
-# DOWNLOAD OBSIDIAN
+# INSTALL THUNAR
+
+install_thunar() {
+
+	echo
+  echo "----------------------------------------------"
+  echo " Install Thunar"
+  echo "----------------------------------------------"
+	echo
+	
+	# Also install the volume management plugin (common on Sway for mounting USB drives):
+	sudo apt install -y thunar thunar-volman 
+
+}
+
+
+# ------------------------------------------------------------
+# INSTALL 1PASSWORD
+
+install_1password() {
+
+	echo
+  echo "----------------------------------------------"
+  echo " Install 1Password"
+  echo "----------------------------------------------"
+	echo
+	
+	echo -e "\nDownloading 1Password ..."
+	curl -sSO https://downloads.1password.com/linux/debian/amd64/1password-latest.deb
+	sudo apt install -y ./1password-latest.deb   
+
+}
+
+
+# ------------------------------------------------------------
+# INSTALL OBSIDIAN
 #
 # Obsidian publishes its official releases through:
 #
@@ -81,7 +116,7 @@ install_obsidian() {
 	VERSION="${TAG#v}"
 	URL="https://github.com/obsidianmd/obsidian-releases/releases/download/${TAG}/Obsidian-${VERSION}.AppImage"
 
-	echo "Downloading Obsidian ${VERSION}..."
+	echo -e "\nDownloading Obsidian ${VERSION}..."
 	curl -fL -o "${APPDIR}/${APP}.AppImage" "$URL"
 	chmod +x "${APPDIR}/${APP}.AppImage"
 
@@ -97,7 +132,6 @@ install_obsidian() {
 	Categories=Office;Utility;
 EOF
 
-echo -e "\nObsidian Installed.\nLaunch with: ${APPDIR}/${APP}.AppImage."   
 }
 
 # =============================
@@ -131,13 +165,14 @@ fi
 
 FAILED=0
 
+install_thunar || FAILED=1
 # install_proton_mail || FAILED=1
-# install_1password || FAILED=1
+install_1password || FAILED=1
 install_obsidian || FAILED=1
 
 
 if [[ "$FAILED" -ne 0 ]]; then
-  echo "WARNING: One or more downloads failed!"
+  echo "WARNING: One or more installs failed!"
   exit 1
 fi
 
