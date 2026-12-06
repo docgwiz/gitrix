@@ -90,13 +90,6 @@ install_1password() {
 
 # ------------------------------------------------------------
 # INSTALL OBSIDIAN
-#
-# Obsidian publishes its official releases through:
-#
-#   github.com/obsidianmd/obsidian-releases
-#
-# We query the GitHub API for the latest release and select
-# the Debian package from its assets.
 
 install_obsidian() {
 
@@ -134,20 +127,26 @@ EOF
 
 }
 
+# ------------------------------------------------------------
+# INSTALL CHATGPT
+
+install_chatgpt() {
+
+	echo
+  echo "----------------------------------------------"
+  echo " Install ChatGPT"
+  echo "----------------------------------------------"
+	echo
+
+	curl -sS -o "$HOME/Downloads/chatgpt_amd64.deb" https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_amd64.deb   
+	sudo apt install $HOME/Downloads/chatgpt_amd64.deb
+
+}
+
+
 # =============================
 # MAIN
 # =============================
-
-# ------------------------
-# ENABLE PIPEFAIL
-
-# When pipefail is enabled, the pipeline's exit status 
-# becomes the exit status of the last command to exit with a non-zero status 
-# (or zero if all commands succeed).  
-# This ensures that errors in any part of the pipeline are properly propagated, 
-# allowing scripts using set -e to detect and handle failures accurately. 
-
-set -euo pipefail
 
 
 # ---------------
@@ -162,21 +161,12 @@ else
 fi
 
 
+install_thunar
+# install_proton_mail 
+install_1password
+install_obsidian
+install_chatgpt
 
-FAILED=0
-
-install_thunar || FAILED=1
-# install_proton_mail || FAILED=1
-install_1password || FAILED=1
-install_obsidian || FAILED=1
-
-
-if [[ "$FAILED" -ne 0 ]]; then
-  echo "WARNING: One or more installs failed!"
-  exit 1
-fi
-
-echo -e "\nAll installations succeeded without error."
 
 exit 0
 
