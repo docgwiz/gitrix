@@ -25,9 +25,8 @@ alias qqhw='gwiz_hw.sh'
 alias qqvim='sudoedit'
 # launches default editor (Vim) with root privileges
 # while using regular user editor config files and plugins
-alias qqff='fastfetch'
-alias qqup='sudo apt update && sudo apt upgrade -y'
-
+alias qqff='clear && fastfetch'
+alias qqup='sudo apt update && sudo apt upgrade -y && sudo apt autoremove -y --purge'   
 
 # ---------------
 # CLIPBOARD MAGIC
