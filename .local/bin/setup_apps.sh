@@ -58,12 +58,6 @@ trap 'handle_error $LINENO' ERR
 
 install_thunar() {
 
-	echo
-  echo "----------------------------------------------"
-  echo " Install Thunar"
-  echo "----------------------------------------------"
-	echo
-	
 	# Also install the volume management plugin (common on Sway for mounting USB drives):
 	sudo apt install -y thunar thunar-volman 
 
@@ -75,12 +69,6 @@ install_thunar() {
 
 install_1password() {
 
-	echo
-  echo "----------------------------------------------"
-  echo " Install 1Password"
-  echo "----------------------------------------------"
-	echo
-	
 	echo -e "\nDownloading 1Password ..."
 	curl -sSO https://downloads.1password.com/linux/debian/amd64/1password-latest.deb
 	sudo apt install -y ./1password-latest.deb   
@@ -92,12 +80,6 @@ install_1password() {
 # INSTALL OBSIDIAN
 
 install_obsidian() {
-
-	echo
-  echo "----------------------------------------------"
-  echo " Install Obsidian"
-  echo "----------------------------------------------"
-	echo
 
 	APPDIR="$HOME/AppImagesTEST"
 	APP="Obsidian"
@@ -132,14 +114,18 @@ EOF
 
 install_chatgpt() {
 
-	echo
-  echo "----------------------------------------------"
-  echo " Install ChatGPT"
-  echo "----------------------------------------------"
-	echo
-
 	curl -sS -o "$HOME/Downloads/chatgpt_amd64.deb" https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_amd64.deb   
 	sudo apt install $HOME/Downloads/chatgpt_amd64.deb
+
+}
+
+
+# ------------------------------------------------------------
+# INSTALL CLAUDE
+
+install_claude() {
+	curl -fsSLo ~/Downloads/claude-desktop.deb "https://downloads.claude.ai/claude-desktop/apt/stable/$(curl -fsS "https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-$(dpkg --print-architecture)/Packages" | grep '^Filename: pool/main/c/claude-desktop/claude-desktop_' | sort -V | tail -n 1 | cut -d' ' -f2)"   
+	sudo apt install ~/Downloads/claude-desktop.deb   
 
 }
 
@@ -163,10 +149,12 @@ fi
 
 install_thunar
 # install_proton_mail 
+# install_thunderbird
 install_1password
 install_obsidian
+install_libre
 install_chatgpt
-
+install_claude
 
 exit 0
 
