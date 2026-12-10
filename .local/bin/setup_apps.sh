@@ -58,8 +58,12 @@ trap 'handle_error $LINENO' ERR
 
 install_thunar() {
 
+echo -e "\n\n\n-----------------------------------------------------"
+echo "Script will install Thunar ..."
+if confirm_go; then 
+	sudo apt install --yes thunar thunar-volman 
 	# Also install the volume management plugin (common on Sway for mounting USB drives):
-	sudo apt install -y thunar thunar-volman 
+fi
 
 }
 
@@ -69,9 +73,12 @@ install_thunar() {
 
 install_1password() {
 
-	echo -e "\nDownloading 1Password ..."
-	curl -sSO https://downloads.1password.com/linux/debian/amd64/1password-latest.deb
-	sudo apt install -y ./1password-latest.deb   
+echo -e "\n\n\n-----------------------------------------------------"
+echo "Script will install 1Password ..."
+if confirm_go; then 
+	curl -sSO "$HOME/Downloads/1password-latest.deb" https://downloads.1password.com/linux/debian/amd64/1password-latest.deb
+	sudo apt install --yes $HOME/Downloads/1password-latest.deb   
+fi
 
 }
 
@@ -81,7 +88,10 @@ install_1password() {
 
 install_obsidian() {
 
-	APPDIR="$HOME/AppImagesTEST"
+echo -e "\n\n\n-----------------------------------------------------"
+echo "Script will install Obsidian ..."
+if confirm_go; then 
+	APPDIR="$HOME/AppImages"
 	APP="Obsidian"
 	mkdir -p "$APPDIR"
 
@@ -106,6 +116,7 @@ install_obsidian() {
 	Terminal=false
 	Categories=Office;Utility;
 EOF
+fi
 
 }
 
@@ -114,8 +125,12 @@ EOF
 
 install_chatgpt() {
 
+echo -e "\n\n\n-----------------------------------------------------"
+echo "Script will install ChatGPT ..."
+if confirm_go; then 
 	curl -sS -o "$HOME/Downloads/chatgpt_amd64.deb" https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_amd64.deb   
-	sudo apt install $HOME/Downloads/chatgpt_amd64.deb
+	sudo apt install --yes $HOME/Downloads/chatgpt_amd64.deb
+fi
 
 }
 
@@ -124,8 +139,13 @@ install_chatgpt() {
 # INSTALL CLAUDE
 
 install_claude() {
-	curl -fsSLo ~/Downloads/claude-desktop.deb "https://downloads.claude.ai/claude-desktop/apt/stable/$(curl -fsS "https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-$(dpkg --print-architecture)/Packages" | grep '^Filename: pool/main/c/claude-desktop/claude-desktop_' | sort -V | tail -n 1 | cut -d' ' -f2)"   
-	sudo apt install ~/Downloads/claude-desktop.deb   
+
+echo -e "\n\n\n-----------------------------------------------------"
+echo "Script will install Claude ..."
+if confirm_go; then 
+	curl -fsSLo "$HOME/Downloads/claude-desktop.deb" "https://downloads.claude.ai/claude-desktop/apt/stable/$(curl -fsS "https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-$(dpkg --print-architecture)/Packages" | grep '^Filename: pool/main/c/claude-desktop/claude-desktop_' | sort -V | tail -n 1 | cut -d' ' -f2)"   
+	sudo apt install --yes $HOME/Downloads/claude-desktop.deb   
+fi
 
 }
 
