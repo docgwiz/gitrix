@@ -76,8 +76,16 @@ install_1password() {
 echo -e "\n\n\n-----------------------------------------------------"
 echo "Script will install 1Password ..."
 if confirm_go; then 
-	curl -sSO "$HOME/Downloads/1password-latest.deb" https://downloads.1password.com/linux/debian/amd64/1password-latest.deb
-	sudo apt install --yes $HOME/Downloads/1password-latest.deb   
+
+  # Download the .deb
+  curl -o ~/Downloads/1password-latest.deb  https://downloads.1password.com/linux/debian/amd64/stable/1password-latest.deb
+
+  # Install (the apt will handle dependencies)
+  sudo apt install --yes  ~/Downloads/1password-latest.deb
+
+  # Delete deb
+  rm ~/Downloads/1password-latest.deb
+
 fi
 
 }
@@ -90,7 +98,10 @@ install_obsidian() {
 
 echo -e "\n\n\n-----------------------------------------------------"
 echo "Script will install Obsidian ..."
-if confirm_go; then 
+if confirm_go; then
+
+  sudo apt install libfuse2
+ 
 	APPDIR="$HOME/AppImages"
 	APP="Obsidian"
 	mkdir -p "$APPDIR"
@@ -116,6 +127,7 @@ if confirm_go; then
 	Terminal=false
 	Categories=Office;Utility;
 EOF
+
 fi
 
 }
@@ -128,8 +140,13 @@ install_chatgpt() {
 echo -e "\n\n\n-----------------------------------------------------"
 echo "Script will install ChatGPT ..."
 if confirm_go; then 
-	curl -sS -o "$HOME/Downloads/chatgpt_amd64.deb" https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_amd64.deb   
-	sudo apt install --yes $HOME/Downloads/chatgpt_amd64.deb
+
+	curl -sS -o ~/Downloads/chatgpt_amd64.deb https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_amd64.deb   
+
+	sudo apt install --yes ~/Downloads/chatgpt_amd64.deb
+
+  rm ~/Downloads/chatgpt_amd64.deb
+
 fi
 
 }
@@ -143,8 +160,13 @@ install_claude() {
 echo -e "\n\n\n-----------------------------------------------------"
 echo "Script will install Claude ..."
 if confirm_go; then 
-	curl -fsSLo "$HOME/Downloads/claude-desktop.deb" "https://downloads.claude.ai/claude-desktop/apt/stable/$(curl -fsS "https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-$(dpkg --print-architecture)/Packages" | grep '^Filename: pool/main/c/claude-desktop/claude-desktop_' | sort -V | tail -n 1 | cut -d' ' -f2)"   
-	sudo apt install --yes $HOME/Downloads/claude-desktop.deb   
+
+	curl -fsSLo ~/Downloads/claude-desktop.deb "https://downloads.claude.ai/claude-desktop/apt/stable/$(curl -fsS "https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-$(dpkg --print-architecture)/Packages" | grep '^Filename: pool/main/c/claude-desktop/claude-desktop_' | sort -V | tail -n 1 | cut -d' ' -f2)"   
+
+	sudo apt install --yes ~/Downloads/claude-desktop.deb   
+
+	rm ~/Downloads/claude-desktop.deb
+
 fi
 
 }
@@ -172,7 +194,7 @@ install_thunar
 # install_thunderbird
 install_1password
 install_obsidian
-install_libre
+# install_libre
 install_chatgpt
 install_claude
 
