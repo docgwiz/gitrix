@@ -60,10 +60,10 @@ confirm_go () {
 handle_error() {
 	local returned=$?
 	echo -e "\nERROR!!! An error occurred on line ${BASH_LINENO[0]} while executing ${BASH_COMMAND}\n" 
-	read -p "Continue with Sway setup? (Y/n)" choice
+	read -p "Continue with Trixie setup? (Y/n)" choice
 	case $choice in
 		[Nn])
-			echo -e "\nExiting Sway setup.\n\n"
+			echo -e "\nExiting Trixie setup.\n\n"
 			exit "${returned}";;
 		*)
 			echo -e "\nContinuing ...\n";;
@@ -119,7 +119,7 @@ echo -e "\n\n\n"
 echo "===================================================="
 echo "WELCOME TO THE TRIXIE SETUP SCRIPT"
 echo "This script will install utilities, apps, and config files to create a"
-echo "full-functioned installation of Debian running Wayland and Sway:
+echo "full-functioned installation of Debian running Wayland and Sway:"
 echo "===================================================="
 
  
@@ -535,17 +535,6 @@ fi
 # ~/vim-plugged : location of plugins
 
 
-# ----
-# EXIT
-
-echo -e "\n\n\n"
-echo "===================================================="
-echo "FINISHED! Trixie setup complete."
-echo "===================================================="
-echo -e "\n\n"
-exit 0
-
-
 # ------------------------------------------------------------
 # INSTALL THUNAR
 
@@ -670,18 +659,6 @@ fi
 # =============================
 
 
-# ---------------
-# UPDATE PACKAGES
-
-echo -e "\n\nScript will update packages ..."
-if confirm_go; then
-	sudo apt update
-else
-	echo -e "Update cancelled. Script file terminated.\n"
-	exit 0
-fi
-
-
 install_thunar
 # install_proton_mail 
 # install_thunderbird
@@ -691,5 +668,14 @@ install_obsidian
 install_chatgpt
 install_claude
 
+
+# ----
+# EXIT
+
+echo -e "\n\n\n"
+echo "===================================================="
+echo "FINISHED! Trixie setup complete."
+echo "===================================================="
+echo -e "\n\n"
 exit 0
 
