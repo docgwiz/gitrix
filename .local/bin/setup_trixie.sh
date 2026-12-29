@@ -116,11 +116,11 @@ create_symlinks() {
 # WELCOME
 
 echo -e "\n\n\n"
-echo "===================================================="
-echo "WELCOME TO THE TRIXIE SETUP SCRIPT"
+echo "======================================================================"
+echo "WELCOME TO THE DEBIAN 13 (TRIXIE) SETUP SCRIPT"
 echo "This script will install utilities, apps, and config files to create a"
-echo "full-functioned installation of Debian running Wayland and Sway:"
-echo "===================================================="
+echo "full-functioned installation of Debian 13 running Wayland and Sway:"
+echo "======================================================================"
 
  
 # ---------------
@@ -164,7 +164,7 @@ fi
 echo -e "\n\n\n-----------------------------------------------------"
 echo "Script will install hardware management utilities ..."
 if confirm_go; then
-	sudo apt install inxi --no-install-recommends
+	sudo apt install inxi --yes --no-install-recommends
 	sudo apt install --yes hwinfo lshw
 fi
 
@@ -457,7 +457,7 @@ if confirm_go; then
 fi
 
 
-# ------------
+# ------------------------------------------------------------
 # INSTALL WOFI
 
 echo -e "\n\n\n-----------------------------------------------------"
@@ -467,13 +467,128 @@ if confirm_go; then
 fi
 
 
-# ----------------
+# ------------------------------------------------------------
 # INSTALL STARSHIP
 
 echo -e "\n\n\n-----------------------------------------------------"
 echo "Script will install starship ..."
 if confirm_go; then 
 	sudo apt install --yes starship
+fi
+
+
+# ------------------------------------------------------------
+# INSTALL PROTON MAIL
+
+
+
+# ------------------------------------------------------------
+# INSTALL THUNDERBIRD
+
+
+
+# ------------------------------------------------------------
+# INSTALL LIRBREOFFICE
+
+
+
+# ------------------------------------------------------------
+# INSTALL THUNAR
+
+echo -e "\n\n\n-----------------------------------------------------"
+echo "Script will install Thunar ..."
+if confirm_go; then 
+	sudo apt install --yes thunar thunar-volman 
+	# Also install the volume management plugin (common on Sway for mounting USB drives):
+fi
+
+
+# ------------------------------------------------------------
+# INSTALL 1PASSWORD
+
+echo -e "\n\n\n-----------------------------------------------------"
+echo "Script will install 1Password ..."
+if confirm_go; then 
+
+  # Download the .deb
+  curl -o ~/Downloads/1password-latest.deb  https://downloads.1password.com/linux/debian/amd64/stable/1password-latest.deb
+
+  # Install (the apt will handle dependencies)
+  sudo apt install --yes  ~/Downloads/1password-latest.deb
+
+  # Delete deb
+  rm ~/Downloads/1password-latest.deb
+
+fi
+
+
+# ------------------------------------------------------------
+# INSTALL OBSIDIAN
+
+echo -e "\n\n\n-----------------------------------------------------"
+echo "Script will install Obsidian ..."
+if confirm_go; then
+
+  sudo apt install libfuse2
+ 
+	APPDIR="$HOME/AppImages"
+	APP="Obsidian"
+	mkdir -p "$APPDIR"
+
+	# --- Download latest AppImage from GitHub releases ---
+	TAG=$(curl -fsSI "https://github.com/obsidianmd/obsidian-releases/releases/latest" \
+       | tr -d '\r' | grep -i '^location:' | rev | cut -d/ -f1 | rev)
+	VERSION="${TAG#v}"
+	URL="https://github.com/obsidianmd/obsidian-releases/releases/download/${TAG}/Obsidian-${VERSION}.AppImage"
+
+	echo -e "\nDownloading Obsidian ${VERSION}..."
+	curl -fL -o "${APPDIR}/${APP}.AppImage" "$URL"
+	chmod +x "${APPDIR}/${APP}.AppImage"
+
+	# --- Create .desktop entry for Sway ---
+	mkdir -p "$HOME/.local/share/applications"
+	cat > "$HOME/.local/share/applications/${APP}.desktop" <<EOF
+	[Desktop Entry]
+	Type=Application
+	Name=Obsidian
+	Exec=${APPDIR}/${APP}.AppImage
+	Icon=${APPDIR}/${APP}.AppImage
+	Terminal=false
+	Categories=Office;Utility;
+EOF
+
+fi
+
+
+# ------------------------------------------------------------
+# INSTALL CHATGPT
+
+echo -e "\n\n\n-----------------------------------------------------"
+echo "Script will install ChatGPT ..."
+if confirm_go; then 
+
+	curl -sS -o ~/Downloads/chatgpt_amd64.deb https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_amd64.deb   
+
+	sudo apt install --yes ~/Downloads/chatgpt_amd64.deb
+
+  rm ~/Downloads/chatgpt_amd64.deb
+
+fi
+
+
+# ------------------------------------------------------------
+# INSTALL CLAUDE
+
+echo -e "\n\n\n-----------------------------------------------------"
+echo "Script will install Claude ..."
+if confirm_go; then 
+
+	curl -fsSLo ~/Downloads/claude-desktop.deb "https://downloads.claude.ai/claude-desktop/apt/stable/$(curl -fsS "https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-$(dpkg --print-architecture)/Packages" | grep '^Filename: pool/main/c/claude-desktop/claude-desktop_' | sort -V | tail -n 1 | cut -d' ' -f2)"   
+
+	sudo apt install --yes ~/Downloads/claude-desktop.deb   
+
+	rm ~/Downloads/claude-desktop.deb
+
 fi
 
 
@@ -534,139 +649,6 @@ fi
 # .config/vim/autoload : plug.vim
 # ~/vim-plugged : location of plugins
 
-
-# ------------------------------------------------------------
-# INSTALL THUNAR
-
-install_thunar() {
-
-echo -e "\n\n\n-----------------------------------------------------"
-echo "Script will install Thunar ..."
-if confirm_go; then 
-	sudo apt install --yes thunar thunar-volman 
-	# Also install the volume management plugin (common on Sway for mounting USB drives):
-fi
-
-}
-
-
-# ------------------------------------------------------------
-# INSTALL 1PASSWORD
-
-install_1password() {
-
-echo -e "\n\n\n-----------------------------------------------------"
-echo "Script will install 1Password ..."
-if confirm_go; then 
-
-  # Download the .deb
-  curl -o ~/Downloads/1password-latest.deb  https://downloads.1password.com/linux/debian/amd64/stable/1password-latest.deb
-
-  # Install (the apt will handle dependencies)
-  sudo apt install --yes  ~/Downloads/1password-latest.deb
-
-  # Delete deb
-  rm ~/Downloads/1password-latest.deb
-
-fi
-
-}
-
-
-# ------------------------------------------------------------
-# INSTALL OBSIDIAN
-
-install_obsidian() {
-
-echo -e "\n\n\n-----------------------------------------------------"
-echo "Script will install Obsidian ..."
-if confirm_go; then
-
-  sudo apt install libfuse2
- 
-	APPDIR="$HOME/AppImages"
-	APP="Obsidian"
-	mkdir -p "$APPDIR"
-
-	# --- Download latest AppImage from GitHub releases ---
-	TAG=$(curl -fsSI "https://github.com/obsidianmd/obsidian-releases/releases/latest" \
-       | tr -d '\r' | grep -i '^location:' | rev | cut -d/ -f1 | rev)
-	VERSION="${TAG#v}"
-	URL="https://github.com/obsidianmd/obsidian-releases/releases/download/${TAG}/Obsidian-${VERSION}.AppImage"
-
-	echo -e "\nDownloading Obsidian ${VERSION}..."
-	curl -fL -o "${APPDIR}/${APP}.AppImage" "$URL"
-	chmod +x "${APPDIR}/${APP}.AppImage"
-
-	# --- Create .desktop entry for Sway ---
-	mkdir -p "$HOME/.local/share/applications"
-	cat > "$HOME/.local/share/applications/${APP}.desktop" <<EOF
-	[Desktop Entry]
-	Type=Application
-	Name=Obsidian
-	Exec=${APPDIR}/${APP}.AppImage
-	Icon=${APPDIR}/${APP}.AppImage
-	Terminal=false
-	Categories=Office;Utility;
-EOF
-
-fi
-
-}
-
-# ------------------------------------------------------------
-# INSTALL CHATGPT
-
-install_chatgpt() {
-
-echo -e "\n\n\n-----------------------------------------------------"
-echo "Script will install ChatGPT ..."
-if confirm_go; then 
-
-	curl -sS -o ~/Downloads/chatgpt_amd64.deb https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_amd64.deb   
-
-	sudo apt install --yes ~/Downloads/chatgpt_amd64.deb
-
-  rm ~/Downloads/chatgpt_amd64.deb
-
-fi
-
-}
-
-
-# ------------------------------------------------------------
-# INSTALL CLAUDE
-
-install_claude() {
-
-echo -e "\n\n\n-----------------------------------------------------"
-echo "Script will install Claude ..."
-if confirm_go; then 
-
-	curl -fsSLo ~/Downloads/claude-desktop.deb "https://downloads.claude.ai/claude-desktop/apt/stable/$(curl -fsS "https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-$(dpkg --print-architecture)/Packages" | grep '^Filename: pool/main/c/claude-desktop/claude-desktop_' | sort -V | tail -n 1 | cut -d' ' -f2)"   
-
-	sudo apt install --yes ~/Downloads/claude-desktop.deb   
-
-	rm ~/Downloads/claude-desktop.deb
-
-fi
-
-}
-
-
-# =============================
-# MAIN
-# =============================
-
-
-install_thunar
-# install_proton_mail 
-# install_thunderbird
-install_1password
-install_obsidian
-# install_libre
-install_chatgpt
-install_claude
 
 
 # ----
