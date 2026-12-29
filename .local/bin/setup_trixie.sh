@@ -35,6 +35,13 @@ REPO_FNAME="gitrix"
 REPO_DIR="$REPO_PARENT/$REPO_FNAME"
 
 
+# ---------------------
+# SET DOWNLOAD VARIABLE
+
+DOWNLOAD_DIR="$HOME/Downloads"
+	# installer files are saved here, then removed after installation
+
+
 # ================
 # DEFINE FUNCTIONS
 # ================
@@ -103,6 +110,49 @@ create_symlinks() {
   # --preserve=all = preserve mode,ownership,timestamps,links,context,xattr
   # --symbolic-link = create symlinks instead of copying files
   # --update=none = never replace any existing file in the destination.
+
+}
+
+
+# -----------------------
+# FUNCTION: DOWNLOAD FILE
+
+# Usage: download_file <filename> <url>
+# Saves the file to $DOWNLOAD_DIR
+
+download_file() {
+
+	local FNAME="$1"
+	local URL="$2"
+
+	mkdir --parents "$DOWNLOAD_DIR"
+
+	echo -e "\nDownloading ${FNAME} ...\n"
+	curl --fail --location --remove-on-error --output "${DOWNLOAD_DIR}/${FNAME}" "$URL"
+	# --fail = return an error if the server does (e.g. 404), 
+		# instead of saving the error page as the file
+	# --location = follow redirects
+	# --remove-on-error = don't leave a partial file behind
+	# --output = save to this path
+
+}
+
+
+# --------------------------------------
+# FUNCTION: DOWNLOAD AND INSTALL A .DEB
+
+# Usage: install_deb <filename> <url>
+# Each step runs only if the one before it worked.
+# apt handles the dependencies.
+
+install_deb() {
+
+	local FNAME="$1"
+	local URL="$2"
+
+	download_file "$FNAME" "$URL" &&
+	sudo apt install --yes "${DOWNLOAD_DIR}/${FNAME}" &&
+	rm --force --verbose "${DOWNLOAD_DIR}/${FNAME}"
 
 }
 
@@ -480,16 +530,31 @@ fi
 # ------------------------------------------------------------
 # INSTALL PROTON MAIL
 
+echo -e "\n\n\n-----------------------------------------------------"
+echo "Script will install Proton Mail ..."
+if confirm_go; then 
+	install_deb "proton-mail.deb" "https://proton.me/download/mail/linux/ProtonMail-desktop-beta.deb"
+fi
 
 
 # ------------------------------------------------------------
 # INSTALL THUNDERBIRD
 
+echo -e "\n\n\n-----------------------------------------------------"
+echo "Script will install Thunderbird ..."
+if confirm_go; then 
+	sudo apt install --yes thunderbird
+fi
 
 
 # ------------------------------------------------------------
-# INSTALL LIRBREOFFICE
+# INSTALL LIBREOFFICE
 
+echo -e "\n\n\n-----------------------------------------------------"
+echo "Script will install LibreOffice ..."
+if confirm_go; then 
+	sudo apt install --yes libreoffice
+fi
 
 
 # ------------------------------------------------------------
@@ -509,16 +574,7 @@ fi
 echo -e "\n\n\n-----------------------------------------------------"
 echo "Script will install 1Password ..."
 if confirm_go; then 
-
-  # Download the .deb
-  curl -o ~/Downloads/1password-latest.deb  https://downloads.1password.com/linux/debian/amd64/stable/1password-latest.deb
-
-  # Install (the apt will handle dependencies)
-  sudo apt install --yes  ~/Downloads/1password-latest.deb
-
-  # Delete deb
-  rm ~/Downloads/1password-latest.deb
-
+	install_deb "1password.deb" "https://downloads.1password.com/linux/debian/amd64/stable/1password-latest.deb"
 fi
 
 
@@ -529,20 +585,21 @@ echo -e "\n\n\n-----------------------------------------------------"
 echo "Script will install Obsidian ..."
 if confirm_go; then
 
-  sudo apt install libfuse2
+  sudo apt install --yes libfuse2
  
 	APPDIR="$HOME/AppImages"
 	APP="Obsidian"
 	mkdir -p "$APPDIR"
 
 	# --- Download latest AppImage from GitHub releases ---
-	TAG=$(curl -fsSI "https://github.com/obsidianmd/obsidian-releases/releases/latest" \
+	TAG=$(curl --fail --silent --show-error --head "https://github.com/obsidianmd/obsidian-releases/releases/latest" \
        | tr -d '\r' | grep -i '^location:' | rev | cut -d/ -f1 | rev)
 	VERSION="${TAG#v}"
 	URL="https://github.com/obsidianmd/obsidian-releases/releases/download/${TAG}/Obsidian-${VERSION}.AppImage"
 
-	echo -e "\nDownloading Obsidian ${VERSION}..."
-	curl -fL -o "${APPDIR}/${APP}.AppImage" "$URL"
+	# An AppImage isn't installed by apt: move it out of Downloads and make it executable
+	download_file "${APP}.AppImage" "$URL"
+	mv --force "${DOWNLOAD_DIR}/${APP}.AppImage" "${APPDIR}/${APP}.AppImage"
 	chmod +x "${APPDIR}/${APP}.AppImage"
 
 	# --- Create .desktop entry for Sway ---
@@ -566,13 +623,7 @@ fi
 echo -e "\n\n\n-----------------------------------------------------"
 echo "Script will install ChatGPT ..."
 if confirm_go; then 
-
-	curl -sS -o ~/Downloads/chatgpt_amd64.deb https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_amd64.deb   
-
-	sudo apt install --yes ~/Downloads/chatgpt_amd64.deb
-
-  rm ~/Downloads/chatgpt_amd64.deb
-
+	install_deb "chatgpt.deb" "https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_amd64.deb"
 fi
 
 
@@ -583,11 +634,12 @@ echo -e "\n\n\n-----------------------------------------------------"
 echo "Script will install Claude ..."
 if confirm_go; then 
 
-	curl -fsSLo ~/Downloads/claude-desktop.deb "https://downloads.claude.ai/claude-desktop/apt/stable/$(curl -fsS "https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-$(dpkg --print-architecture)/Packages" | grep '^Filename: pool/main/c/claude-desktop/claude-desktop_' | sort -V | tail -n 1 | cut -d' ' -f2)"   
+	# Claude has no fixed "latest" link, so look up the newest .deb in its package list
+	CLAUDE_REPO="https://downloads.claude.ai/claude-desktop/apt/stable"
+	CLAUDE_DEB=$(curl --fail --silent --show-error --location "${CLAUDE_REPO}/dists/stable/main/binary-$(dpkg --print-architecture)/Packages" \
+		| grep '^Filename: pool/main/c/claude-desktop/claude-desktop_' | sort -V | tail -n 1 | cut -d' ' -f2)
 
-	sudo apt install --yes ~/Downloads/claude-desktop.deb   
-
-	rm ~/Downloads/claude-desktop.deb
+	install_deb "claude-desktop.deb" "${CLAUDE_REPO}/${CLAUDE_DEB}"
 
 fi
 
