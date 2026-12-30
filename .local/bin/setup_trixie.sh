@@ -209,6 +209,19 @@ fi
 
 
 # ---------------------------------------------------------------
+# INSTALL SSH SERVER
+
+# Only needed on a computer you want to connect TO.
+# The computer you connect FROM needs only openssh-client.
+
+echo -e "\n\n\n-----------------------------------------------------"
+echo "Script will install the SSH server (lets other computers connect to this one) ..."
+if confirm_go; then
+	sudo apt install --yes openssh-server
+fi
+
+
+# ---------------------------------------------------------------
 # INSTALL HARDWARE MANAGEMENT UTILITIES
 
 echo -e "\n\n\n-----------------------------------------------------"
@@ -441,9 +454,15 @@ if confirm_go; then
 fi
 
 echo -e "\n\n\n-----------------------------------------------------"
-echo "Script will install pulseaudio and suggested packages ..."
+echo "Script will install PipeWire audio and volume controls ..."
 if confirm_go; then 
-	sudo apt install --yes pulseaudio pavucontrol
+	sudo apt install --yes pipewire-audio
+	# pipewire-audio installs pipewire-pulse, pipewire-alsa, wireplumber
+	# (replaces pulseaudio; the two can't be installed together)
+	# wireplumber provides wpctl, used by the volume keys in Sway
+
+	sudo apt install --yes pavucontrol
+	# pavucontrol is the volume control window
 fi
 
 echo -e "\n\n\n-----------------------------------------------------"

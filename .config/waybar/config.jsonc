@@ -99,7 +99,7 @@
 	"pulseaudio": {
     "format": "\udb81\udf1f {volume}%",
     "format-muted": "\udb81\udf1f off",
-		"on-click": "pauvcontrol"
+		"on-click": "pavucontrol"
 	},
    
 	"cpu": {
